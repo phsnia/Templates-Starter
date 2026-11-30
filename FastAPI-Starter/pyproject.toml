@@ -9,6 +9,7 @@ dependencies = [
     "asyncmy>=0.2",
     "alembic>=1.13",
     "pydantic-settings>=2.4",
+    "scalar-fastapi>=1.0",
 ]
 
 [project.optional-dependencies]

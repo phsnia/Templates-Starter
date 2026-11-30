@@ -3,6 +3,10 @@
 ## Quick start
 
 ```bash
+# one command
+bash scripts/run.sh
+
+# or step by step
 cp .env.example .env
 docker compose up -d           # starts MySQL (port 3306) + creates app_db_test
 uv sync                        # creates venv + installs deps
@@ -10,7 +14,7 @@ uv run alembic upgrade head    # run migrations
 uv run uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000/docs
+Open http://localhost:8000/docs (Scalar API docs)
 
 ## Run tests
 
