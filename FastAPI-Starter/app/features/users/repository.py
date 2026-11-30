@@ -1,0 +1,24 @@
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from .models import User
+from .schemas import UserCreate
+
+
+class UserRepository:
+    def __init__(self, db: AsyncSession) -> None:
+        self._db = db
+
+    async def create(self, data: UserCreate) -> User:
+        user = User(**data.model_dump())
+        self._db.add(user)
+        await self._db.flush()
+        await self._db.refresh(user)
+        return user
+
+    async def get_by_id(self, user_id: int) -> User | None:
+        return await self._db.get(User, user_id)
+
+    async def list(self, skip: int = 0, limit: int = 100) -> list[User]:
+        result = await self._db.execute(select(User).offset(skip).limit(limit))
+        return list(result.scalars().all())
