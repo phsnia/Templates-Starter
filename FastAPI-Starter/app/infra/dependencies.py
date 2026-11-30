@@ -1,15 +1,3 @@
-from collections.abc import AsyncGenerator
+from app.infra.database import get_db_session as get_db
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.infra.database import async_session
-
-
-async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    async with async_session() as session:
-        try:
-            yield session
-            await session.commit()
-        except Exception:
-            await session.rollback()
-            raise
+__all__ = ["get_db"]

@@ -1,14 +1,22 @@
-import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+import app.features.inventory.models  # noqa: F401  (register tables on Base.metadata)
+import app.features.products.models  # noqa: F401
+import app.features.stock_movements.models  # noqa: F401
+import app.features.users.models  # noqa: F401
+import app.features.warehouses.models  # noqa: F401
 from app.core.config import settings
 from app.infra.database import Base
+from app.infra.database.factory import DatabaseEngineFactory
 from app.infra.dependencies import get_db
 from app.main import app
 
-engine = create_async_engine(settings.TEST_DATABASE_URL)
+# default: in-memory SQLite; set TEST_DATABASE_URL=mysql+asyncmy://... to run on MySQL
+provider = make_url(settings.TEST_DATABASE_URL).get_backend_name()
+engine = DatabaseEngineFactory.create(provider, settings.TEST_DATABASE_URL, settings)
 TestSession = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 

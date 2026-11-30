@@ -1,5 +1,8 @@
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.common.exceptions import ConflictError
 
 from .models import User
 from .schemas import UserCreate
@@ -12,7 +15,10 @@ class UserRepository:
     async def create(self, data: UserCreate) -> User:
         user = User(**data.model_dump())
         self._db.add(user)
-        await self._db.flush()
+        try:
+            await self._db.flush()
+        except IntegrityError as e:  # unique(email); race-safe, unlike a pre-check
+            raise ConflictError("Email already exists") from e
         await self._db.refresh(user)
         return user
 
@@ -20,5 +26,5 @@ class UserRepository:
         return await self._db.get(User, user_id)
 
     async def list(self, skip: int = 0, limit: int = 100) -> list[User]:
-        result = await self._db.execute(select(User).offset(skip).limit(limit))
+        result = await self._db.execute(select(User).order_by(User.id).offset(skip).limit(limit))
         return list(result.scalars().all())

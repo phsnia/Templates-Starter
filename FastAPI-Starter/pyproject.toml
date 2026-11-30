@@ -7,12 +7,16 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "sqlalchemy[asyncio]>=2.0",
     "asyncmy>=0.2",
+    "cryptography>=43",  # MySQL 8.4 default auth (caching_sha2_password) needs it
     "alembic>=1.13",
     "pydantic-settings>=2.4",
     "scalar-fastapi>=1.0",
+    "aiosqlite>=0.22.1",
+    "sqlacodegen>=4.0.4",
+    "pymysql>=1.2.4",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
@@ -29,4 +33,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
+pythonpath = ["."]

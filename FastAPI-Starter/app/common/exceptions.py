@@ -1,5 +1,12 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+
+class ErrorResponse(BaseModel):
+    """Body returned by `AppError` handlers; use in `responses={...}` for OpenAPI."""
+
+    detail: str
 
 
 class AppError(Exception):
@@ -12,6 +19,11 @@ class AppError(Exception):
 class NotFoundError(AppError):
     def __init__(self, message: str = "Not found") -> None:
         super().__init__(message, status_code=404)
+
+
+class ConflictError(AppError):
+    def __init__(self, message: str = "Conflict") -> None:
+        super().__init__(message, status_code=409)
 
 
 def register_exception_handlers(app: FastAPI) -> None:
